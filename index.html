@@ -153,7 +153,7 @@ label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:upperca
     <input type="file" id="fileGallery" accept="image/*" hidden>
     <input type="file" id="fileCamera" accept="image/*" capture="user" hidden>
     <label for="nameInput">Seu nome ou apelido</label>
-    <input type="text" id="nameInput" placeholder="Ex: Eder" maxlength="14" autocomplete="off">
+    <input type="text" id="nameInput" placeholder="Ex: Luna" maxlength="14" autocomplete="off">
     <button class="btn" onclick="saveProfile()">Iniciar minha jornada →</button>
     <button class="btn ghost" onclick="skipProfile()">Entrar sem nome por enquanto</button>
   </div>
@@ -162,7 +162,7 @@ label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:upperca
 
 <section class="screen" id="screen-home">
   <div class="topbar">
-    <div class="profile-chip" onclick="showScreen('onboarding');loadProfileIntoForm()"><span class="av" id="chipAvatar">E</span><span id="chipName">Jogador</span></div>
+    <div class="profile-chip" onclick="showScreen('onboarding');loadProfileIntoForm()"><span class="av" id="chipAvatar">?</span><span id="chipName">Jogador</span></div>
     <span class="badge">🪙 <b id="coinPill">100</b> • 🔥 <b id="streakPill">0</b></span>
     <button onclick="randomTheme()">🎲 Tema</button>
   </div>
@@ -257,8 +257,10 @@ function updateAvatarPreview(){const p=$('avatarPreview');if(avatarData){p.inner
 function handleFile(file){if(!file)return;const r=new FileReader();r.onload=e=>{avatarData=e.target.result;updateAvatarPreview();toast('Foto aplicada!')};r.readAsDataURL(file)}
 $('fileGallery').addEventListener('change',e=>handleFile(e.target.files[0]));
 $('fileCamera').addEventListener('change',e=>handleFile(e.target.files[0]));
-function saveProfile(){const name=$('nameInput').value.trim()||'Jogador';profile={name,icon:selectedIcon,photo:avatarData};localStorage.setItem('bw_profile',JSON.stringify(profile));toast('Perfil salvo! Bem-vindo, '+name);renderHome();showScreen('home')}
-function skipProfile(){profile={name:'Jogador',icon:'🎮',photo:null};localStorage.setItem('bw_profile',JSON.stringify(profile));renderHome();showScreen('home')}
+const RANDOM_CHARACTERS=[{n:'Luna',i:'🌙'},{n:'Rafa',i:'🔥'},{n:'Bia',i:'🌸'},{n:'Theo',i:'⚡'},{n:'Mia',i:'🦊'},{n:'Caio',i:'🚀'},{n:'Nina',i:'🎀'},{n:'Leo',i:'🦁'},{n:'Mel',i:'🍯'},{n:'Ivy',i:'🌿'},{n:'Zeca',i:'🎮'},{n:'Tati',i:'⭐'},{n:'Gui',i:'🎯'},{n:'Lia',i:'💎'},{n:'Duda',i:'🎲'},{n:'Noa',i:'🌊'}];
+function randomCharacter(){return RANDOM_CHARACTERS[Math.floor(Math.random()*RANDOM_CHARACTERS.length)]}
+function saveProfile(){const typed=$('nameInput').value.trim();const rc=randomCharacter();const name=typed||rc.name;if(!typed){selectedIcon=rc.i;avatarData=null}profile={name,icon:selectedIcon,photo:avatarData};localStorage.setItem('bw_profile',JSON.stringify(profile));toast(typed?('Perfil salvo! Bem-vindo, '+name):('Seu personagem é '+name+' — pode trocar depois no perfil'));renderHome();showScreen('home')}
+function skipProfile(){const rc=randomCharacter();profile={name:rc.n,icon:rc.i,photo:null};localStorage.setItem('bw_profile',JSON.stringify(profile));toast('Seu personagem é '+rc.n+' — pode trocar depois no perfil');renderHome();showScreen('home')}
 function loadProfileIntoForm(){if(!profile)return;$('nameInput').value=profile.name==='Jogador'?'':profile.name;selectedIcon=profile.icon||'⚡';avatarData=profile.photo||null;updateAvatarPreview();renderIcons()}
 function renderHome(){if(!profile){showScreen('onboarding');return}$('chipName').textContent=profile.name;$('chipAvatar').innerHTML=profile.photo?`<img src="${profile.photo}">`:profile.icon;$('stGames').textContent=stats.games;$('stWins').textContent=stats.wins;$('stStreak').textContent=stats.streak;$('streakPill').textContent=stats.streak;$('stBest').textContent=stats.best?stats.best+' tent.':'—';$('coinPill').textContent=100+stats.wins*10;renderThemes()}
 function installPWA(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null});return}toast('Para instalar: menu do navegador → Adicionar à tela inicial 📱')}
