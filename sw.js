@@ -1,4 +1,4 @@
-const CACHE = 'battle-wordle-v7';
+const CACHE = 'battle-wordle-v8';
 const ASSETS = ['./', 'index.html', 'room-net.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
